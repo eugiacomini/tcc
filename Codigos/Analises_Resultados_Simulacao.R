@@ -76,6 +76,7 @@ grafico_ari = ggplot(
   ) +
   scale_color_identity() +
   scale_fill_gradient(
+    labels = scales::label_number(decimal.mark = ","),
     low = "#F4F7FD",
     high = "royalblue",
     limits = c(min(0, min(resumo_ari$ARI_medio, na.rm = TRUE)), 1),
@@ -88,7 +89,23 @@ grafico_ari = ggplot(
   ) +
   facet_grid(
     rows = vars(Priori_alpha),
-    switch = "y"
+    switch = "y",
+    labeller = labeller(
+      Priori_alpha = c(
+        "Gamma(1,1)"   = "Gama(1; 1)",
+        "Gamma(2,4)"   = "Gama(2; 4)",
+        "Gamma(1,0.1)" = "Gama(1; 0,1)"
+      )
+    )
+  ) +
+  scale_y_discrete(
+    labels = function(x) {
+      parse(text = sub(
+        "^G0-([1-4])$",
+        "G[0*','*\\1]",
+        x
+      ))
+    }
   ) +
   labs(x = NULL, y = NULL) +
   theme_minimal(base_size = 10) +
@@ -210,14 +227,24 @@ grafico_k = ggplot(
     limits = c(-limite, limite),
     breaks = c(-limite, 0, limite),
     labels = function(z) gsub("\\.", ",", sprintf("%+.0f", z)),
-    name = "Desvio medio de K",
+    name = "Desvio médio de K",
     guide = guide_colorbar(
       title.position = "top",
       barwidth = grid::unit(8, "cm"),
       barheight = grid::unit(0.30, "cm")
     )
   ) +
-  labs(x = "Cenario", y = NULL) +
+  scale_y_discrete(
+    labels = function(x) {
+      parse(text = ifelse(
+        grepl("^DP[0-9]+$", x),
+        paste0("plain(DP)[plain(Sim)*','*",
+               sub("^DP", "", x), "]"),
+        paste0("'", x, "'")
+      ))
+    }
+  ) +
+  labs(x = "Cenário", y = NULL) +
   theme_minimal(base_size = 10) +
   theme(
     panel.grid = element_blank(),

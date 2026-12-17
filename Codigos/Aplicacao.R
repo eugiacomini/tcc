@@ -155,6 +155,12 @@ grafico_boxplot = ggplot(
     linetype = "dashed",
     color = "gray40"
   ) +
+  scale_y_continuous(
+    labels = scales::label_number(
+      accuracy = 0.1,
+      decimal.mark = ","
+    )
+  ) +
   coord_flip(ylim = c(-5, 5)) +
   labs(
     x = "Variáveis",
@@ -187,6 +193,16 @@ grafico_boxplot = ggplot(
   )
 
 print(grafico_boxplot)
+
+ggsave(
+  filename = "boxplots.pdf",
+  plot = grafico_boxplot,
+  device = "pdf",
+  width = 6,
+  height = 7,
+  units = "in",
+  bg = "white"
+)
 
 cat("Jogadores após o filtro:", nrow(dados), "\n")
 
@@ -258,6 +274,12 @@ dados_heatmap_plot = dados_heatmap %>%
   ) %>%
   filter(indice_x >= indice_y)
 
+# Recuperar os nomes originais das variáveis
+rotulos_variaveis = setNames(
+  nomes_originais,
+  nomes_variaveis
+)
+
 heatmap_correlacao = ggplot(
   dados_heatmap_plot,
   aes(
@@ -279,18 +301,28 @@ heatmap_correlacao = ggplot(
     midpoint = 0,
     limits = c(-1, 1),
     breaks = c(-1, -0.5, 0, 0.5, 1),
-    name = "Correlação"
+    labels = scales::label_number(
+      accuracy = 0.1,
+      decimal.mark = ","
+    ),
+    name = "Correlação",
+    guide = guide_colorbar(
+      title.position = "top",
+      barwidth = grid::unit(7, "cm"),
+      barheight = grid::unit(0.3, "cm")
+    )
   ) +
-
+  
   scale_x_discrete(
     limits = ordem,
+    labels = rotulos_variaveis,
     position = "top",
-    breaks = NULL,
     expand = expansion(add = 0)
   ) +
   
   scale_y_discrete(
     limits = rev(ordem),
+    labels = rotulos_variaveis,
     position = "left",
     expand = expansion(add = 0)
   ) +
@@ -305,15 +337,24 @@ heatmap_correlacao = ggplot(
   theme_minimal(base_size = 11) +
   
   theme(
-    axis.text.x = element_blank(),
-    axis.text.y = element_blank(),
-    axis.ticks.x = element_blank(),
-    axis.ticks.y = element_blank(),
-    axis.title.x = element_blank(),
-    axis.title.y = element_blank(),
+    axis.text.x = element_text(
+      angle = 90,
+      hjust = 0,
+      vjust = 0.5,
+      size = 9,
+      color = "black"
+    ),
     
+    axis.text.y = element_text(
+      size = 9,
+      color = "black"
+    ),
+    
+    axis.ticks = element_blank(),
+    axis.title = element_blank(),
     panel.grid = element_blank(),
     
+    legend.position = "bottom",
     legend.title = element_text(size = 10),
     legend.text = element_text(size = 9),
     
@@ -322,15 +363,17 @@ heatmap_correlacao = ggplot(
       color = NA
     ),
     
-    plot.margin = margin(0, 0, 0, 0)
+    plot.margin = margin(5, 5, 5, 5)
   )
+
+print(heatmap_correlacao)
 
 ggsave(
   filename = "heatmap.pdf",
   plot = heatmap_correlacao,
   device = "pdf",
   width = 7,
-  height = 5,
+  height = 7,
   units = "in",
   bg = "white"
 )
@@ -1632,7 +1675,12 @@ p_heatmap_ARI = ggplot(
   
   geom_text(
     aes(
-      label = sprintf("%.2f", ARI),
+      label = formatC(
+        ARI,
+        format = "f",
+        digits = 2,
+        decimal.mark = ","
+      ),
       color = ARI >= 0.65
     ),
     size = 2.7,
@@ -1658,6 +1706,10 @@ p_heatmap_ARI = ggplot(
       from = c(-1, 1)
     ),
     limits = c(-1, 1),
+    labels = scales::label_number(
+      accuracy = 0.1,
+      decimal.mark = ","
+    ),
     name = "ARI"
   ) +
   

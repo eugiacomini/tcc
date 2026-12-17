@@ -39,6 +39,9 @@ post100 = (alpha/(alpha + 100)) * G0 +
 # Distribuição verdadeira
 truth = pnorm(x, mean = 2, sd = 2)
 
+# Padronizar o separador decimal
+options(OutDec = ",")
+
 pdf(
   file = "estudo_simulacao_1.pdf",
   width = 487/72,
@@ -245,6 +248,8 @@ amostrador_G0 = function(n) {
   rnorm(n, mean = 0, sd = 1)
 }
 
+options(OutDec = ",")
+
 pdf(
   file = "estudo_simulacao_2.pdf",
   width = 486 / 72,
@@ -298,7 +303,7 @@ for(alpha in alpha_values) {
     inset = 0.01,
     legend = c(
       expression(G[0]),
-      "Realizações"
+      "FDEs"
     ),
     col = c("royalblue", "gray40"),
     lwd = c(3, 1),
@@ -312,7 +317,7 @@ for(alpha in alpha_values) {
   text(
     x = max(x_grid),
     y = 0.05,
-    labels = bquote(alpha == .(alpha)),
+    labels = bquote(alpha == .(format(alpha, decimal.mark = ","))),
     adj = c(1, 0),
     cex = 1.1,
     font = 2
